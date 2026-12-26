@@ -11,8 +11,10 @@ HOST_PROJECT="$FLOWCODE_DIR/examples/phase4/task_counter_host"
 APP_DIR="$FLOWCODE_DIR/examples/phase4/task_counter"
 HOST_BIN="$BUILD_DIR/slint-host/flowcode_slint_host"
 WORKER_BIN="$BUILD_DIR/flowcode-task-counter-worker"
+INPUT_SETUP_BIN="$BUILD_DIR/floworkos-input-setup"
 SLINT_LIB="$SLINT_CXX_SDK/lib"
 KMS_UI="$ROOT_DIR/examples/slint-kms-demo.slint"
+INPUT_SETUP="$ROOT_DIR/examples/slint-input-setup.flow"
 
 for tool in cmake c++ ldd python3 mkfs.ext4 truncate; do
 	if ! command -v "$tool" >/dev/null 2>&1; then
@@ -28,6 +30,7 @@ if [ ! -f "$FLOWCODE_DIR/bin/flowc" ] ||
 	[ ! -f "$HOST_PROJECT/CMakeLists.txt" ] ||
 	[ ! -f "$APP_DIR/worker.flow" ] ||
 	[ ! -f "$KMS_UI" ] ||
+	[ ! -f "$INPUT_SETUP" ] ||
 	[ ! -f "$ROOT_DIR/rootfs/init-slint" ]; then
 	printf 'FlowCode Slint host, task-counter app, or FloworkOS init files are missing.\n' >&2
 	exit 1
@@ -44,6 +47,8 @@ done
 
 "$BUILD_DIR/flowcode-bin/flowc" build "$APP_DIR/worker.flow" \
 	-o "$WORKER_BIN" --native
+"$BUILD_DIR/flowcode-bin/flowc" build "$INPUT_SETUP" \
+	-o "$INPUT_SETUP_BIN" --native
 cmake -S "$HOST_PROJECT" -B "$BUILD_DIR/slint-host" \
 	-DCMAKE_PREFIX_PATH="$SLINT_CXX_SDK" \
 	-DCMAKE_BUILD_TYPE=Release
@@ -61,11 +66,13 @@ mkdir -p "$GUI_ROOTFS/usr/lib" "$GUI_ROOTFS/usr/bin" \
 	"$GUI_ROOTFS/var/cache/fontconfig"
 cp "$HOST_BIN" "$GUI_ROOTFS/usr/bin/flowcode_slint_host"
 cp "$WORKER_BIN" "$GUI_ROOTFS/usr/bin/flowcode-task-counter-worker"
+cp "$INPUT_SETUP_BIN" "$GUI_ROOTFS/usr/bin/floworkos-input-setup"
 cp "$KMS_UI" \
 	"$GUI_ROOTFS/usr/share/floworkos/slint-kms-demo.slint"
 cp "$ROOT_DIR/rootfs/init-slint" "$GUI_ROOTFS/init-slint"
 chmod 0755 "$GUI_ROOTFS/usr/bin/flowcode_slint_host" \
 	"$GUI_ROOTFS/usr/bin/flowcode-task-counter-worker" \
+	"$GUI_ROOTFS/usr/bin/floworkos-input-setup" \
 	"$GUI_ROOTFS/init-slint"
 
 cp -a /etc/fonts "$GUI_ROOTFS/etc/"

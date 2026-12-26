@@ -1,3 +1,7 @@
+# FlowCode publishes through its own updater, not the workspace uploader.
+/FlowCode/
+__pycache__/
+floworkos/scripts/__pycache__/
 FlowCode/node_modules/
 FlowCode/build/
 FlowCode/dist/
@@ -5,6 +9,10 @@ FlowCode/skill/
 FlowCode/archive/
 coverage/
 FlowCode/tools/upload/
+floworkos/docs/
+!floworkos/docs/
+floworkos/docs/*
+!floworkos/docs/done.md
 FlowCode/scripts/__pycache__/
 /FlowCode/__pycache__/
 FlowCode/dashboard/
@@ -24,3 +32,5 @@ FlowCode/dashboard/
 AGENTS.md
 HANDOFF.md
 push-github.sh
+WASIAT.md
+AGENT.md

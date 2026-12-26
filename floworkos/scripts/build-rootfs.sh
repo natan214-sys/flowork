@@ -7,6 +7,8 @@ BUILD_DIR="$ROOT_DIR/build"
 ROOTFS_DIR="$BUILD_DIR/rootfs"
 ROOTFS_IMAGE="$BUILD_DIR/rootfs.ext4"
 ROOTFS_INIT="$ROOT_DIR/rootfs/init-rootfs"
+FLOW_MKDIR="$BUILD_DIR/floworkos-mkdir"
+FLOW_KERNEL_RELEASE="$BUILD_DIR/floworkos-kernel-release"
 
 for tool in mkfs.ext4 truncate; do
 	if ! command -v "$tool" >/dev/null 2>&1; then
@@ -24,6 +26,8 @@ if [ ! -f "$ROOTFS_INIT" ]; then
 fi
 
 "$ROOT_DIR/scripts/build-initramfs.sh"
+"$BUILD_DIR/flowcode-bin/flowc" build "$ROOT_DIR/examples/mkdir.flow" \
+	-o "$FLOW_MKDIR" --native
 
 mkdir -p "$ROOTFS_DIR/bin" "$ROOTFS_DIR/dev" "$ROOTFS_DIR/etc" \
 	"$ROOTFS_DIR/proc" "$ROOTFS_DIR/root" "$ROOTFS_DIR/sys" "$ROOTFS_DIR/tmp" \
@@ -34,11 +38,14 @@ cp "$BUILD_DIR/flowcode-fs-read" "$ROOTFS_DIR/bin/flowcode-fs-read"
 cp "$BUILD_DIR/flowcode-fs-error" "$ROOTFS_DIR/bin/flowcode-fs-error"
 cp "$BUILD_DIR/flowcode-persist" "$ROOTFS_DIR/bin/flowcode-persist"
 cp "$BUILD_DIR/floworkos-console" "$ROOTFS_DIR/bin/floworkos-console"
+cp "$FLOW_MKDIR" "$ROOTFS_DIR/bin/floworkos-mkdir"
+cp "$FLOW_KERNEL_RELEASE" "$ROOTFS_DIR/bin/floworkos-kernel-release"
 cp "$ROOT_DIR/examples/fs-fixture.txt" "$ROOTFS_DIR/floworkos-fs-fixture.txt"
 cp "$ROOTFS_INIT" "$ROOTFS_DIR/init"
 chmod 0755 "$ROOTFS_DIR/bin/busybox" "$ROOTFS_DIR/bin/flowcode-hello" \
 	"$ROOTFS_DIR/bin/flowcode-fs-read" "$ROOTFS_DIR/bin/flowcode-fs-error" \
 	"$ROOTFS_DIR/bin/flowcode-persist" "$ROOTFS_DIR/bin/floworkos-console" \
+	"$ROOTFS_DIR/bin/floworkos-mkdir" "$ROOTFS_DIR/bin/floworkos-kernel-release" \
 	"$ROOTFS_DIR/init"
 
 for applet in sh mount ls cat uname poweroff reboot; do

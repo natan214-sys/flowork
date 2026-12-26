@@ -12,6 +12,7 @@ FLOW_FS_READ="$BUILD_DIR/flowcode-fs-read"
 FLOW_FS_ERROR="$BUILD_DIR/flowcode-fs-error"
 FLOW_FS_PERSIST="$BUILD_DIR/flowcode-persist"
 FLOW_CONSOLE="$BUILD_DIR/floworkos-console"
+FLOW_KERNEL_RELEASE="$BUILD_DIR/floworkos-kernel-release"
 CPIO_LIST="$BUILD_DIR/initramfs.list"
 INITRAMFS="$BUILD_DIR/initramfs.cpio"
 
@@ -50,6 +51,8 @@ find "$FLOW_TOOL_DIR" -maxdepth 1 -type f -exec chmod u+x {} +
 	-o "$FLOW_FS_PERSIST" --native
 "$FLOW_TOOL_DIR/flowc" build "$ROOT_DIR/examples/console.flow" \
 	-o "$FLOW_CONSOLE" --native
+"$FLOW_TOOL_DIR/flowc" build "$ROOT_DIR/examples/kernel-release.flow" \
+	-o "$FLOW_KERNEL_RELEASE" --native
 
 cat > "$CPIO_LIST" <<EOF
 dir /bin 0755 0 0
@@ -70,6 +73,7 @@ file /bin/flowcode-fs-read $FLOW_FS_READ 0755 0 0
 file /bin/flowcode-fs-error $FLOW_FS_ERROR 0755 0 0
 file /bin/flowcode-persist $FLOW_FS_PERSIST 0755 0 0
 file /bin/floworkos-console $FLOW_CONSOLE 0755 0 0
+file /bin/floworkos-kernel-release $FLOW_KERNEL_RELEASE 0755 0 0
 file /floworkos-fs-fixture.txt $ROOT_DIR/examples/fs-fixture.txt 0644 0 0
 file /init $ROOT_DIR/rootfs/init 0755 0 0
 EOF

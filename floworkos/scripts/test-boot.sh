@@ -24,6 +24,12 @@ if [ ! -s "$KERNEL_BUILD/arch/x86/boot/bzImage" ]; then
 	printf 'Kernel image not found. Run scripts/build-kernel.sh first.\n' >&2
 	exit 1
 fi
+KERNEL_RELEASE_FILE="$KERNEL_BUILD/include/config/kernel.release"
+if [ ! -s "$KERNEL_RELEASE_FILE" ]; then
+	printf 'Kernel release metadata not found: %s\n' "$KERNEL_RELEASE_FILE" >&2
+	exit 1
+fi
+EXPECTED_KERNEL_RELEASE=$(cat "$KERNEL_RELEASE_FILE")
 if [ -n "$ROOTFS_IMAGE" ] && [ ! -s "$ROOTFS_IMAGE" ]; then
 	printf 'Root filesystem image not found: %s\n' "$ROOTFS_IMAGE" >&2
 	exit 1
@@ -84,6 +90,12 @@ if ! grep -Fq "$READY_MARKER" "$LOG"; then
 	cat "$QEMU_LOG" >&2
 	cat "$LOG" >&2
 	printf 'FloworkOS did not reach ready marker %s.\n' "$READY_MARKER" >&2
+	exit 1
+fi
+if ! grep -Fq "Running Linux $EXPECTED_KERNEL_RELEASE" "$LOG"; then
+	cat "$LOG" >&2
+	printf 'FlowCode did not report the expected kernel release %s.\n' \
+		"$EXPECTED_KERNEL_RELEASE" >&2
 	exit 1
 fi
 if ! grep -Fq 'Halo FloworkOS dari FlowCode' "$LOG"; then

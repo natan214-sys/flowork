@@ -6,7 +6,7 @@ mount -t sysfs sysfs /sys
 
 echo
 echo "FLOWORKOS_ROOTFS_OK"
-echo "Running Linux $(uname -r) from ext4 root"
+/bin/floworkos-kernel-release -r
 /bin/flowcode-hello
 echo "FLOWCODE_EXIT_ZERO_OK"
 /bin/flowcode-fs-read
